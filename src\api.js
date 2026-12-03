@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE || '';
+const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -18,6 +18,9 @@ async function request(path, options = {}) {
       }
     } catch {
       // Ignore JSON parse failure
+    }
+    if (res.status === 404 && !API_BASE && window.location.hostname.endsWith('vercel.app')) {
+      detail = 'Backend URL not configured. Set VITE_API_BASE in Vercel Environment Variables to your Render backend URL.';
     }
     throw new Error(detail);
   }
