@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, Cpu, Radio, RefreshCw } from 'lucide-react';
-import { api } from './api';
+import { AlertCircle, Cpu, Link2, Radio, RefreshCw } from 'lucide-react';
+import { api, getApiBase, setApiBase } from './api';
 import ControlsPanel from './components/ControlsPanel';
 import KpiBar from './components/KpiBar';
 import LiveTickerStrip from './components/LiveTickerStrip';
@@ -15,6 +15,15 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState('');
   const [error, setError] = useState('');
+  const [backendUrlInput, setBackendUrlInput] = useState(() => getApiBase());
+
+  const handleSaveBackendUrl = async (e) => {
+    e.preventDefault();
+    setApiBase(backendUrlInput);
+    setLoading(true);
+    setError('');
+    await fetchDashboard(null);
+  };
 
   const fetchDashboard = useCallback(
     async (symbolOverride = null) => {
@@ -270,9 +279,27 @@ export default function App() {
 
       <main className="mx-auto max-w-[1680px] space-y-4 px-4 py-4 sm:px-6">
         {error && (
-          <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{error}</span>
+          <div className="flex flex-col gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+              <span>{error}</span>
+            </div>
+            <form onSubmit={handleSaveBackendUrl} className="flex flex-wrap items-center gap-2">
+              <input
+                type="url"
+                placeholder="https://your-backend.onrender.com"
+                value={backendUrlInput}
+                onChange={(e) => setBackendUrlInput(e.target.value)}
+                className="w-64 rounded-lg border border-slate-700 bg-[#0b0e17] px-3 py-1.5 font-mono text-xs text-white outline-none focus:border-[#2962ff]"
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#2962ff] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-500"
+              >
+                <Link2 className="h-3.5 w-3.5" />
+                Connect Backend
+              </button>
+            </form>
           </div>
         )}
 
